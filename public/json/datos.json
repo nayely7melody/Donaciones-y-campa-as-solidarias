@@ -1,0 +1,265 @@
+{
+  "beneficiarios": [
+    {
+      "id": "1",
+      "nombre": "Comunidad Recinto Las Mercedes",
+      "tipo": "Comunidad",
+      "ciudad": "Daule",
+      "direccion": "Vía Daule km 30, recinto Las Mercedes",
+      "personas": 120,
+      "verificado": true
+    },
+    {
+      "id": "2",
+      "nombre": "Fundación Niños con Futuro",
+      "tipo": "Fundación",
+      "ciudad": "Guayaquil",
+      "direccion": "Cdla. La Florida, Mz. 12 Villa 4",
+      "personas": 45,
+      "verificado": true
+    },
+    {
+      "id": "3",
+      "nombre": "Familia Quiñónez Cedeño",
+      "tipo": "Familia",
+      "ciudad": "Durán",
+      "direccion": "Coop. Héctor Cobos, calle 5",
+      "personas": 6,
+      "verificado": false
+    },
+    {
+      "id": "4",
+      "nombre": "Hogar de Ancianos San José",
+      "tipo": "Fundación",
+      "ciudad": "Guayaquil",
+      "direccion": "Av. Domingo Comín y calle 11",
+      "personas": 38,
+      "verificado": true
+    }
+  ],
+  "campanias": [
+    {
+      "id": "1",
+      "titulo": "Navidad sin frío",
+      "descripcion": "Recolección de ropa abrigada y juguetes para los niños del recinto en Navidad.",
+      "beneficiarioId": "1",
+      "ubicacion": "Facultad de Ciencias Matemáticas y Físicas, planta baja",
+      "fechaLimite": "2026-12-20",
+      "meta": 300,
+      "ropa": true,
+      "alimentos": false,
+      "juguetes": true,
+      "utiles": false,
+      "activa": true
+    },
+    {
+      "id": "2",
+      "titulo": "Regreso a clases",
+      "descripcion": "Útiles escolares para los niños de la fundación que empiezan el nuevo año lectivo.",
+      "beneficiarioId": "2",
+      "ubicacion": "Biblioteca central UG",
+      "fechaLimite": "2027-03-15",
+      "meta": 200,
+      "ropa": false,
+      "alimentos": false,
+      "juguetes": false,
+      "utiles": true,
+      "activa": true
+    },
+    {
+      "id": "3",
+      "titulo": "Canasta solidaria",
+      "descripcion": "Alimentos no perecibles para una familia que perdió su vivienda en un incendio.",
+      "beneficiarioId": "3",
+      "ubicacion": "Casa comunal Coop. Héctor Cobos",
+      "fechaLimite": "2026-12-31",
+      "meta": 80,
+      "ropa": true,
+      "alimentos": true,
+      "juguetes": false,
+      "utiles": false,
+      "activa": true
+    },
+    {
+      "id": "4",
+      "titulo": "Abuelitos felices",
+      "descripcion": "Alimentos y ropa para los adultos mayores del hogar.",
+      "beneficiarioId": "4",
+      "ubicacion": "Hogar San José, recepción",
+      "fechaLimite": "2026-11-15",
+      "meta": 150,
+      "ropa": true,
+      "alimentos": true,
+      "juguetes": false,
+      "utiles": false,
+      "activa": false
+    },
+    {
+      "titulo": "Ejemplo",
+      "descripcion": "Donaciones",
+      "beneficiarioId": "1",
+      "ubicacion": "Centro",
+      "fechaLimite": "2026-12-13",
+      "meta": 150,
+      "ropa": false,
+      "alimentos": false,
+      "juguetes": true,
+      "utiles": false,
+      "activa": true,
+      "id": "v62kCdqcF0s"
+    }
+  ],
+  "donantes": [
+    {
+      "nombres": "María José Vera Vera",
+      "cedula": "0923456781",
+      "correo": "mjvera@gmail.com",
+      "telefono": "0991234567",
+      "tipo": "Persona",
+      "voluntario": true,
+      "id": "1"
+    },
+    {
+      "id": "2",
+      "nombres": "Carlos Andrés Mora",
+      "cedula": "0912345678",
+      "correo": "cmora@hotmail.com",
+      "telefono": "0987654321",
+      "tipo": "Persona",
+      "voluntario": false
+    },
+    {
+      "id": "3",
+      "nombres": "Comercial El Ahorro",
+      "cedula": "0991234567",
+      "correo": "contacto@elahorro.ec",
+      "telefono": "0422456789",
+      "tipo": "Empresa",
+      "voluntario": false
+    },
+    {
+      "id": "4",
+      "nombres": "Ana Lucía Pincay",
+      "cedula": "0934567892",
+      "correo": "apincay@gmail.com",
+      "telefono": "0961112233",
+      "tipo": "Persona",
+      "voluntario": true
+    }
+  ],
+  "donaciones": [
+    {
+      "id": "1",
+      "campaniaId": "1",
+      "donanteId": "1",
+      "tipo": "Ropa",
+      "cantidad": 25,
+      "fecha": "2026-11-28",
+      "entregada": true,
+      "observacion": "Chompas y casacas talla niño"
+    },
+    {
+      "id": "2",
+      "campaniaId": "1",
+      "donanteId": "3",
+      "tipo": "Juguetes",
+      "cantidad": 60,
+      "fecha": "2026-12-01",
+      "entregada": false,
+      "observacion": "Pelotas y muñecas"
+    },
+    {
+      "id": "3",
+      "campaniaId": "2",
+      "donanteId": "2",
+      "tipo": "Útiles",
+      "cantidad": 40,
+      "fecha": "2026-12-02",
+      "entregada": true,
+      "observacion": "Cuadernos y lápices"
+    },
+    {
+      "id": "4",
+      "campaniaId": "3",
+      "donanteId": "4",
+      "tipo": "Alimentos",
+      "cantidad": 30,
+      "fecha": "2026-12-03",
+      "entregada": false,
+      "observacion": "Arroz, azúcar y enlatados"
+    },
+    {
+      "id": "5",
+      "campaniaId": "4",
+      "donanteId": "1",
+      "tipo": "Alimentos",
+      "cantidad": 50,
+      "fecha": "2026-11-10",
+      "entregada": true,
+      "observacion": ""
+    },
+    {
+      "campaniaId": "1",
+      "donanteId": "1",
+      "tipo": "Ropa",
+      "cantidad": 2,
+      "fecha": "2026-12-05",
+      "observacion": "Ejemplo",
+      "entregada": true,
+      "id": "HylxP7wBQMY"
+    },
+    {
+      "campaniaId": "v62kCdqcF0s",
+      "donanteId": "1",
+      "tipo": "Juguetes",
+      "cantidad": 30,
+      "fecha": "2026-12-05",
+      "observacion": "Ejemplp",
+      "entregada": true,
+      "id": "hl1SFvDJYVo"
+    }
+  ],
+  "participaciones": [
+    {
+      "id": "1",
+      "campaniaId": "1",
+      "donanteId": "1",
+      "rol": "Recolección",
+      "turno": "Mañana",
+      "fecha": "2026-12-12",
+      "horas": 4,
+      "confirmada": true
+    },
+    {
+      "id": "2",
+      "campaniaId": "1",
+      "donanteId": "4",
+      "rol": "Clasificación",
+      "turno": "Tarde",
+      "fecha": "2026-12-13",
+      "horas": 3,
+      "confirmada": false
+    },
+    {
+      "id": "3",
+      "campaniaId": "3",
+      "donanteId": "4",
+      "rol": "Entrega",
+      "turno": "Mañana",
+      "fecha": "2026-12-20",
+      "horas": 5,
+      "confirmada": true
+    },
+    {
+      "id": "4",
+      "campaniaId": "2",
+      "donanteId": "1",
+      "rol": "Difusión",
+      "turno": "Noche",
+      "fecha": "2027-01-10",
+      "horas": 2,
+      "confirmada": false
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

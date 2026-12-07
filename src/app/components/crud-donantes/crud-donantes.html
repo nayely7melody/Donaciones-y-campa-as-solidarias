@@ -1,0 +1,153 @@
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center">
+    <h2 class="titulo">Donantes</h2>
+    <button class="btn btn-primary" (click)="openNew()">
+      <i class="fa-solid fa-plus me-1"></i>Nuevo donante
+    </button>
+  </div>
+
+  <app-alerta [tipo]="tipoMensaje()" [mensaje]="mensaje()" (cerrar)="mensaje.set('')" />
+  <app-buscador placeholder="Buscar por nombre, cédula o correo..." (buscar)="filtro.set($event)" />
+
+  <table class="table table-bordered table-hover tabla-crud">
+    <thead>
+      <tr>
+        <th>Nombres</th>
+        <th>Cédula / RUC</th>
+        <th>Correo</th>
+        <th>Teléfono</th>
+        <th>Tipo</th>
+        <th>Voluntario</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (d of donantesFiltrados(); track d.id) {
+        <tr>
+          <td>{{ d.nombres }}</td>
+          <td>{{ d.cedula }}</td>
+          <td>{{ d.correo }}</td>
+          <td>{{ d.telefono }}</td>
+          <td>{{ d.tipo }}</td>
+          <td>{{ d.voluntario ? 'Sí' : 'No' }}</td>
+          <td>
+            <button class="btn btn-primary btn-sm me-2" (click)="openEdit(d)">
+              <i class="fa-solid fa-pen me-1"></i>Editar
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="delete(d)">
+              <i class="fa-solid fa-trash me-1"></i>Eliminar
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (donantesFiltrados().length === 0) {
+    <p class="text-center">No hay donantes para mostrar</p>
+  }
+</div>
+
+<div class="modal fade" tabindex="-1" #donanteModalRef>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ editingId ? 'Editar Donante' : 'Nuevo Donante' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form [formGroup]="formDonante" (submit)="save()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nombres</label>
+            <input type="text" class="form-control" formControlName="nombres" />
+            @if (formDonante.get('nombres')?.invalid && (formDonante.get('nombres')?.dirty || formDonante.get('nombres')?.touched)) {
+              @if (formDonante.get('nombres')?.errors?.['required']) {
+                <small class="error">Los nombres son obligatorios.</small>
+              }
+              @if (formDonante.get('nombres')?.errors?.['minlength']) {
+                <small class="error">Escriba al menos 3 caracteres.</small>
+              }
+              @if (formDonante.get('nombres')?.errors?.['maxlength']) {
+                <small class="error">No puede tener más de 60 caracteres.</small>
+              }
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Cédula</label>
+            <input type="text" class="form-control" formControlName="cedula" />
+            @if (formDonante.get('cedula')?.invalid && (formDonante.get('cedula')?.dirty || formDonante.get('cedula')?.touched)) {
+              @if (formDonante.get('cedula')?.errors?.['required']) {
+                <small class="error">La cédula es obligatoria.</small>
+              }
+              @if (formDonante.get('cedula')?.errors?.['pattern']) {
+                <small class="error">La cédula debe tener 10 números.</small>
+              }
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Correo</label>
+            <input type="email" class="form-control" formControlName="correo" />
+            @if (formDonante.get('correo')?.invalid && (formDonante.get('correo')?.dirty || formDonante.get('correo')?.touched)) {
+              @if (formDonante.get('correo')?.errors?.['required']) {
+                <small class="error">El correo es obligatorio.</small>
+              }
+              @if (formDonante.get('correo')?.errors?.['email']) {
+                <small class="error">El correo no es válido.</small>
+              }
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Teléfono</label>
+            <input type="text" class="form-control" formControlName="telefono" />
+            @if (formDonante.get('telefono')?.invalid && (formDonante.get('telefono')?.dirty || formDonante.get('telefono')?.touched)) {
+              @if (formDonante.get('telefono')?.errors?.['required']) {
+                <small class="error">El teléfono es obligatorio.</small>
+              }
+              @if (formDonante.get('telefono')?.errors?.['pattern']) {
+                <small class="error">El teléfono debe empezar con 0 y tener 9 o 10 números.</small>
+              }
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Tipo de donante</label>
+            <select class="form-select" formControlName="tipo">
+              <option value="">Seleccione...</option>
+              @for (t of tipos; track $index) {
+                <option [value]="t">{{ t }}</option>
+              }
+            </select>
+            @if (formDonante.get('tipo')?.invalid && (formDonante.get('tipo')?.dirty || formDonante.get('tipo')?.touched)) {
+              <small class="error">Seleccione el tipo de donante.</small>
+            }
+          </div>
+
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" formControlName="voluntario" id="chkVoluntario" />
+            <label class="form-check-label" for="chkVoluntario">Quiere participar como voluntario</label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Guardar</button>
+          <button class="btn btn-secondary" type="button" (click)="modalRef.hide()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<ng-template #dialogo let-data>
+  <h2 mat-dialog-title>{{ data.titulo }}</h2>
+  <mat-dialog-content>
+    <p>{{ data.mensaje }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    @if (data.textoCancelar) {
+      <button matButton [mat-dialog-close]="false">{{ data.textoCancelar }}</button>
+    }
+    <button matButton="filled" [mat-dialog-close]="true" cdkFocusInitial>{{ data.textoAceptar ?? 'Aceptar' }}</button>
+  </mat-dialog-actions>
+</ng-template>

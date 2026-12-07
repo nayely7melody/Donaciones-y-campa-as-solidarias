@@ -1,0 +1,66 @@
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+:root {
+  --color-primario: #2e7d32;
+  --color-primario-oscuro: #1b5e20;
+  --color-texto: #777;
+  --radius: 12px;
+  --padding: 16px;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--color-primario);
+  --bs-btn-border-color: var(--color-primario);
+  --bs-btn-hover-bg: var(--color-primario-oscuro);
+  --bs-btn-hover-border-color: var(--color-primario-oscuro);
+  --bs-btn-active-bg: var(--color-primario-oscuro);
+}
+
+.main-nav {
+  background-color: var(--color-primario);
+  padding: 12px var(--padding);
+}
+.main-nav .marca {
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 500;
+  margin-right: 16px;
+}
+.main-nav a {
+  padding: 6px 10px;
+  border-radius: 5px;
+  margin-left: 5px;
+  text-decoration: none;
+  color: white;
+}
+.main-nav a.active {
+  background-color: white;
+  color: var(--color-primario);
+}
+
+.titulo {
+  color: var(--color-primario);
+  margin: var(--padding) 0;
+}
+
+.tabla-crud thead th {
+  background-color: var(--color-primario);
+  color: white;
+}
+
+.error {
+  color: #dc3545;
+  display: block;
+}
+
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--padding);
+}
+.icono-card {
+  font-size: 2.5rem;
+  color: var(--color-primario);
+  text-align: center;
+  padding-top: var(--padding);
+}

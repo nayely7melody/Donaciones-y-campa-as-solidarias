@@ -1,0 +1,52 @@
+<div class="container">
+  <h2 class="titulo">Campañas activas</h2>
+  <p>Explora las campañas, conoce a quién ayudan y elige en cuál quieres participar.</p>
+
+  <app-alerta tipo="danger" [mensaje]="error()" (cerrar)="error.set('')" />
+  <app-buscador placeholder="Buscar campaña por título o lugar..." (buscar)="filtro.set($event)" />
+
+  @if (campaniasActivas().length === 0) {
+    <p>No hay campañas activas para mostrar</p>
+  } @else {
+    <div class="grilla">
+      @for (c of campaniasActivas(); track c.id) {
+        <app-card
+          [title]="c.titulo"
+          [subtitle]="'Hasta el ' + (c.fechaLimite | date: 'dd-MM-yyyy')"
+          [badge]="c.recaudado + ' / ' + c.meta"
+          variant="success"
+        >
+          <div class="icono-card"><i class="fa-solid fa-hand-holding-heart"></i></div>
+          <p>{{ c.descripcion }}</p>
+          <p><i class="fa-solid fa-location-dot me-1"></i>{{ c.ubicacion }}</p>
+          <p>
+            <strong>Recibe: </strong>
+            @if (c.ropa) { <span class="badge text-bg-light me-1">Ropa</span> }
+            @if (c.alimentos) { <span class="badge text-bg-light me-1">Alimentos</span> }
+            @if (c.juguetes) { <span class="badge text-bg-light me-1">Juguetes</span> }
+            @if (c.utiles) { <span class="badge text-bg-light me-1">Útiles</span> }
+          </p>
+          <p><strong>Recaudado:</strong> {{ c.recaudado }} de {{ c.meta }} unidades</p>
+
+          <button card-actions class="btn btn-primary btn-sm" (click)="donar(c)">
+            <i class="fa-solid fa-heart me-1"></i>Donar
+          </button>
+          <button card-actions class="btn btn-outline-secondary btn-sm" (click)="vermas(c.id)">Ver más</button>
+        </app-card>
+      }
+    </div>
+  }
+</div>
+
+<ng-template #dialogo let-data>
+  <h2 mat-dialog-title>{{ data.titulo }}</h2>
+  <mat-dialog-content>
+    <p>{{ data.mensaje }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    @if (data.textoCancelar) {
+      <button matButton [mat-dialog-close]="false">{{ data.textoCancelar }}</button>
+    }
+    <button matButton="filled" [mat-dialog-close]="true" cdkFocusInitial>{{ data.textoAceptar ?? 'Aceptar' }}</button>
+  </mat-dialog-actions>
+</ng-template>

@@ -1,0 +1,59 @@
+<div class="container">
+  <a routerLink="/catalogo" class="btn btn-outline-secondary btn-sm mt-3">
+    <i class="fa-solid fa-arrow-left me-1"></i>Volver al catálogo
+  </a>
+
+  <app-alerta tipo="danger" [mensaje]="error()" (cerrar)="error.set('')" />
+
+  @if (campania(); as c) {
+    <h2 class="titulo">{{ c.titulo }}</h2>
+    <p>{{ c.descripcion }}</p>
+
+    <div class="grilla">
+      <app-card title="Información de la campaña" [subtitle]="c.activa ? 'Activa' : 'Inactiva'" [badge]="totalRecaudado() + ' de ' + c.meta">
+        <p><strong>Lugar de recolección:</strong> {{ c.ubicacion }}</p>
+        <p><strong>Fecha límite:</strong> {{ c.fechaLimite | date: 'dd-MM-yyyy' }}</p>
+        <p>
+          <strong>Tipos aceptados:</strong>
+          @if (c.ropa) { Ropa. }
+          @if (c.alimentos) { Alimentos. }
+          @if (c.juguetes) { Juguetes. }
+          @if (c.utiles) { Útiles escolares. }
+        </p>
+      </app-card>
+
+      @if (beneficiario(); as b) {
+        <app-card [title]="b.nombre" [subtitle]="'Beneficiario · ' + b.tipo" [badge]="b.personas + ' personas'" [variant]="b.verificado ? 'success' : 'warning'">
+          <p>{{ b.direccion }}, {{ b.ciudad }}</p>
+          <p>{{ b.verificado ? 'Datos verificados por la organización.' : 'Datos pendientes de verificación.' }}</p>
+        </app-card>
+      }
+    </div>
+
+    <h5 class="mt-3">Donaciones recibidas</h5>
+    @if (donaciones().length === 0) {
+      <p>Esta campaña aún no tiene donaciones.</p>
+    } @else {
+      <table class="table table-bordered tabla-crud">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Cantidad</th>
+            <th>Entregada</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of donaciones(); track d.id) {
+            <tr>
+              <td>{{ d.fecha | date: 'dd-MM-yyyy' }}</td>
+              <td>{{ d.tipo }}</td>
+              <td>{{ d.cantidad }}</td>
+              <td>{{ d.entregada ? 'Sí' : 'No' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</div>

@@ -1,0 +1,149 @@
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center">
+    <h2 class="titulo">Beneficiarios</h2>
+    <button class="btn btn-primary" (click)="openNew()">
+      <i class="fa-solid fa-plus me-1"></i>Nuevo beneficiario
+    </button>
+  </div>
+
+  <app-alerta [tipo]="tipoMensaje()" [mensaje]="mensaje()" (cerrar)="mensaje.set('')" />
+  <app-buscador placeholder="Buscar por nombre, ciudad o tipo..." (buscar)="filtro.set($event)" />
+
+  <table class="table table-bordered table-hover tabla-crud">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Tipo</th>
+        <th>Ciudad</th>
+        <th>Personas</th>
+        <th>Verificado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (b of beneficiariosFiltrados(); track b.id) {
+        <tr>
+          <td>{{ b.nombre }}</td>
+          <td>{{ b.tipo }}</td>
+          <td>{{ b.ciudad }}</td>
+          <td>{{ b.personas }}</td>
+          <td>{{ b.verificado ? 'Sí' : 'No' }}</td>
+          <td>
+            <button class="btn btn-primary btn-sm me-2" (click)="openEdit(b)">
+              <i class="fa-solid fa-pen me-1"></i>Editar
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="delete(b)">
+              <i class="fa-solid fa-trash me-1"></i>Eliminar
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (beneficiariosFiltrados().length === 0) {
+    <p class="text-center">No hay beneficiarios para mostrar</p>
+  }
+</div>
+
+<div class="modal fade" tabindex="-1" #beneficiarioModalRef>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ editingId ? 'Editar Beneficiario' : 'Nuevo Beneficiario' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form [formGroup]="formBeneficiario" (submit)="save()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-control" formControlName="nombre" />
+            @if (formBeneficiario.get('nombre')?.invalid && (formBeneficiario.get('nombre')?.dirty || formBeneficiario.get('nombre')?.touched)) {
+              @if (formBeneficiario.get('nombre')?.errors?.['required']) {
+                <small class="error">El nombre es obligatorio.</small>
+              }
+              @if (formBeneficiario.get('nombre')?.errors?.['minlength']) {
+                <small class="error">El nombre debe tener al menos 3 caracteres.</small>
+              }
+              @if (formBeneficiario.get('nombre')?.errors?.['maxlength']) {
+                <small class="error">El nombre no puede tener más de 60 caracteres.</small>
+              }
+            }
+          </div>
+
+          <label class="form-label">Tipo</label>
+          <div class="mb-3 d-flex gap-3">
+            @for (t of tipos; track $index) {
+              <input type="radio" [value]="t" formControlName="tipo" />
+              <label class="ms-1">{{ t }}</label>
+            }
+          </div>
+          @if (formBeneficiario.get('tipo')?.invalid && formBeneficiario.get('tipo')?.touched) {
+            <small class="error mb-3">Seleccione el tipo de beneficiario.</small>
+          }
+
+          <div class="mb-3">
+            <label class="form-label">Ciudad</label>
+            <select class="form-select" formControlName="ciudad">
+              <option value="">Seleccione...</option>
+              @for (c of ciudades; track $index) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+            @if (formBeneficiario.get('ciudad')?.invalid && (formBeneficiario.get('ciudad')?.dirty || formBeneficiario.get('ciudad')?.touched)) {
+              <small class="error">Seleccione la ciudad.</small>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Dirección</label>
+            <input type="text" class="form-control" formControlName="direccion" />
+            @if (formBeneficiario.get('direccion')?.invalid && (formBeneficiario.get('direccion')?.dirty || formBeneficiario.get('direccion')?.touched)) {
+              @if (formBeneficiario.get('direccion')?.errors?.['required']) {
+                <small class="error">La dirección es obligatoria.</small>
+              }
+              @if (formBeneficiario.get('direccion')?.errors?.['minlength']) {
+                <small class="error">Escriba al menos 5 caracteres.</small>
+              }
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Número de personas que reciben la ayuda</label>
+            <input type="number" class="form-control" formControlName="personas" />
+            @if (formBeneficiario.get('personas')?.invalid && (formBeneficiario.get('personas')?.dirty || formBeneficiario.get('personas')?.touched)) {
+              @if (formBeneficiario.get('personas')?.errors?.['required']) {
+                <small class="error">El número de personas es obligatorio.</small>
+              }
+              @if (formBeneficiario.get('personas')?.errors?.['min'] || formBeneficiario.get('personas')?.errors?.['max']) {
+                <small class="error">Debe estar entre 1 y 5000.</small>
+              }
+            }
+          </div>
+
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" formControlName="verificado" id="chkVerificado" />
+            <label class="form-check-label" for="chkVerificado">Datos verificados por la organización</label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Guardar</button>
+          <button class="btn btn-secondary" type="button" (click)="modalRef.hide()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<ng-template #dialogo let-data>
+  <h2 mat-dialog-title>{{ data.titulo }}</h2>
+  <mat-dialog-content>
+    <p>{{ data.mensaje }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    @if (data.textoCancelar) {
+      <button matButton [mat-dialog-close]="false">{{ data.textoCancelar }}</button>
+    }
+    <button matButton="filled" [mat-dialog-close]="true" cdkFocusInitial>{{ data.textoAceptar ?? 'Aceptar' }}</button>
+  </mat-dialog-actions>
+</ng-template>

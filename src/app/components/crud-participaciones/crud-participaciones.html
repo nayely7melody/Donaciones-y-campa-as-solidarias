@@ -1,0 +1,160 @@
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center">
+    <h2 class="titulo">Voluntarios en campañas</h2>
+    <button class="btn btn-primary" (click)="openNew()">
+      <i class="fa-solid fa-plus me-1"></i>Unirse a una campaña
+    </button>
+  </div>
+
+  <app-alerta [tipo]="tipoMensaje()" [mensaje]="mensaje()" (cerrar)="mensaje.set('')" />
+  <app-buscador placeholder="Buscar por campaña, voluntario o rol..." (buscar)="filtro.set($event)" />
+
+  <table class="table table-bordered table-hover tabla-crud">
+    <thead>
+      <tr>
+        <th>Campaña</th>
+        <th>Voluntario</th>
+        <th>Rol</th>
+        <th>Turno</th>
+        <th>Fecha</th>
+        <th>Horas</th>
+        <th>Confirmada</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (p of participacionesFiltradas(); track p.id) {
+        <tr>
+          <td>{{ p.campaniaTitulo }}</td>
+          <td>{{ p.voluntarioNombre }}</td>
+          <td>{{ p.rol }}</td>
+          <td>{{ p.turno }}</td>
+          <td>{{ p.fecha | date: 'dd-MM-yyyy' }}</td>
+          <td>{{ p.horas }}</td>
+          <td>{{ p.confirmada ? 'Sí' : 'No' }}</td>
+          <td>
+            <button class="btn btn-primary btn-sm me-2" (click)="openEdit(p)">
+              <i class="fa-solid fa-pen me-1"></i>Editar
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="delete(p)">
+              <i class="fa-solid fa-trash me-1"></i>Eliminar
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (participacionesFiltradas().length === 0) {
+    <p class="text-center">No hay participaciones para mostrar</p>
+  }
+</div>
+
+<div class="modal fade" tabindex="-1" #participacionModalRef>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ editingId ? 'Editar Participación' : 'Unirse a una Campaña' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form [formGroup]="formParticipacion" (submit)="save()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Campaña</label>
+            <select class="form-select" formControlName="campaniaId">
+              <option value="">Seleccione...</option>
+              @for (c of campanias(); track c.id) {
+                <option [value]="c.id">{{ c.titulo }}</option>
+              }
+            </select>
+            @if (formParticipacion.get('campaniaId')?.invalid && (formParticipacion.get('campaniaId')?.dirty || formParticipacion.get('campaniaId')?.touched)) {
+              <small class="error">Seleccione la campaña.</small>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Voluntario</label>
+            <select class="form-select" formControlName="donanteId">
+              <option value="">Seleccione...</option>
+              @for (v of voluntarios(); track v.id) {
+                <option [value]="v.id">{{ v.nombres }}</option>
+              }
+            </select>
+            @if (formParticipacion.get('donanteId')?.invalid && (formParticipacion.get('donanteId')?.dirty || formParticipacion.get('donanteId')?.touched)) {
+              <small class="error">Seleccione el voluntario.</small>
+            }
+          </div>
+
+          <label class="form-label">Rol</label>
+          <div class="mb-3 d-flex gap-3">
+            @for (r of roles; track $index) {
+              <input type="radio" [value]="r" formControlName="rol" />
+              <label class="ms-1">{{ r }}</label>
+            }
+          </div>
+          @if (formParticipacion.get('rol')?.invalid && formParticipacion.get('rol')?.touched) {
+            <small class="error mb-3">Seleccione el rol.</small>
+          }
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Turno</label>
+              <select class="form-select" formControlName="turno">
+                <option value="">Seleccione...</option>
+                @for (t of turnos; track $index) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+              @if (formParticipacion.get('turno')?.invalid && (formParticipacion.get('turno')?.dirty || formParticipacion.get('turno')?.touched)) {
+                <small class="error">Seleccione el turno.</small>
+              }
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Fecha</label>
+              <input type="date" class="form-control" formControlName="fecha" [min]="hoy" />
+              @if (formParticipacion.get('fecha')?.invalid && (formParticipacion.get('fecha')?.dirty || formParticipacion.get('fecha')?.touched)) {
+                <small class="error">La fecha es obligatoria.</small>
+              }
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Horas de ayuda</label>
+            <input type="number" class="form-control" formControlName="horas" />
+            @if (formParticipacion.get('horas')?.invalid && (formParticipacion.get('horas')?.dirty || formParticipacion.get('horas')?.touched)) {
+              @if (formParticipacion.get('horas')?.errors?.['required']) {
+                <small class="error">Las horas son obligatorias.</small>
+              }
+              @if (formParticipacion.get('horas')?.errors?.['min'] || formParticipacion.get('horas')?.errors?.['max'] || formParticipacion.get('horas')?.errors?.['pattern']) {
+                <small class="error">Debe ser un número entero entre 1 y 12.</small>
+              }
+            }
+          </div>
+
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" formControlName="confirmada" id="chkConfirmada" />
+            <label class="form-check-label" for="chkConfirmada">Asistencia confirmada</label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Guardar</button>
+          <button class="btn btn-secondary" type="button" (click)="modalRef.hide()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<ng-template #dialogo let-data>
+  <h2 mat-dialog-title>{{ data.titulo }}</h2>
+  <mat-dialog-content>
+    <p>{{ data.mensaje }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    @if (data.textoCancelar) {
+      <button matButton [mat-dialog-close]="false">{{ data.textoCancelar }}</button>
+    }
+    <button matButton="filled" [mat-dialog-close]="true" cdkFocusInitial>{{ data.textoAceptar ?? 'Aceptar' }}</button>
+  </mat-dialog-actions>
+</ng-template>

@@ -1,0 +1,5 @@
+<div class="input-group mb-3">
+  <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+  <input type="text" class="form-control" [placeholder]="placeholder()" #caja (keyup)="onBuscar(caja)" />
+  <button class="btn btn-outline-secondary" type="button" (click)="limpiar(caja)">Limpiar</button>
+</div>

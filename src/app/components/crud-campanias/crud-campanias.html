@@ -1,0 +1,199 @@
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center">
+    <h2 class="titulo">Gestión de Campañas</h2>
+    <button class="btn btn-primary" (click)="openNew()">
+      <i class="fa-solid fa-plus me-1"></i>Nueva campaña
+    </button>
+  </div>
+
+  <app-alerta [tipo]="tipoMensaje()" [mensaje]="mensaje()" (cerrar)="mensaje.set('')" />
+  <app-buscador placeholder="Buscar por título, beneficiario o ubicación..." (buscar)="filtro.set($event)" />
+
+  <table class="table table-bordered table-hover tabla-crud">
+    <thead>
+      <tr>
+        <th>Título</th>
+        <th>Beneficiario</th>
+        <th>Fecha límite</th>
+        <th>Meta</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (c of campaniasFiltradas(); track c.id) {
+        <tr>
+          <td>{{ c.titulo }}</td>
+          <td>{{ c.beneficiarioNombre }}</td>
+          <td>{{ c.fechaLimite | date: 'dd-MM-yyyy' }}</td>
+          <td>{{ c.meta }}</td>
+          <td>
+            @if (!c.activa) {
+              <span class="badge text-bg-secondary">Inactiva</span>
+            } @else {
+              @if (c.fechaLimite < hoy) {
+                <span class="badge text-bg-warning">Vencida</span>
+              } @else {
+                <span class="badge text-bg-success">Activa</span>
+              }
+            }
+          </td>
+          <td>
+            <button class="btn btn-info btn-sm me-2" (click)="view(c.id)">
+              <i class="fa-solid fa-eye me-1"></i>Ver
+            </button>
+            <button class="btn btn-primary btn-sm me-2" (click)="openEdit(c)">
+              <i class="fa-solid fa-pen me-1"></i>Editar
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="delete(c)">
+              <i class="fa-solid fa-trash me-1"></i>Eliminar
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (campaniasFiltradas().length === 0) {
+    <p class="text-center">No hay campañas para mostrar</p>
+  }
+</div>
+
+<div class="modal fade" tabindex="-1" #campaniaModalRef>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ editingId ? 'Editar Campaña' : 'Nueva Campaña' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form [formGroup]="formCampania" (submit)="save()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Título</label>
+            <input type="text" class="form-control" formControlName="titulo" />
+            @if (formCampania.get('titulo')?.invalid && (formCampania.get('titulo')?.dirty || formCampania.get('titulo')?.touched)) {
+              @if (formCampania.get('titulo')?.errors?.['required']) {
+                <small class="error">El título es obligatorio.</small>
+              }
+              @if (formCampania.get('titulo')?.errors?.['minlength']) {
+                <small class="error">El título debe tener al menos 5 caracteres.</small>
+              }
+              @if (formCampania.get('titulo')?.errors?.['maxlength']) {
+                <small class="error">El título no puede tener más de 60 caracteres.</small>
+              }
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Descripción (objetivo de la campaña)</label>
+            <textarea class="form-control" rows="2" formControlName="descripcion"></textarea>
+            @if (formCampania.get('descripcion')?.invalid && (formCampania.get('descripcion')?.dirty || formCampania.get('descripcion')?.touched)) {
+              @if (formCampania.get('descripcion')?.errors?.['required']) {
+                <small class="error">La descripción es obligatoria.</small>
+              }
+              @if (formCampania.get('descripcion')?.errors?.['minlength']) {
+                <small class="error">La descripción debe tener al menos 10 caracteres.</small>
+              }
+            }
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Beneficiario</label>
+              <select class="form-select" formControlName="beneficiarioId">
+                <option value="">Seleccione...</option>
+                @for (b of beneficiarios(); track b.id) {
+                  <option [value]="b.id">{{ b.nombre }}</option>
+                }
+              </select>
+              @if (formCampania.get('beneficiarioId')?.invalid && (formCampania.get('beneficiarioId')?.dirty || formCampania.get('beneficiarioId')?.touched)) {
+                <small class="error">Seleccione el beneficiario.</small>
+              }
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Lugar de recolección</label>
+              <input type="text" class="form-control" formControlName="ubicacion" />
+              @if (formCampania.get('ubicacion')?.invalid && (formCampania.get('ubicacion')?.dirty || formCampania.get('ubicacion')?.touched)) {
+                @if (formCampania.get('ubicacion')?.errors?.['required']) {
+                  <small class="error">El lugar de recolección es obligatorio.</small>
+                }
+                @if (formCampania.get('ubicacion')?.errors?.['minlength']) {
+                  <small class="error">Escriba al menos 5 caracteres.</small>
+                }
+              }
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Fecha límite</label>
+              <input type="date" class="form-control" formControlName="fechaLimite" [min]="hoy" />
+              @if (formCampania.get('fechaLimite')?.invalid && (formCampania.get('fechaLimite')?.dirty || formCampania.get('fechaLimite')?.touched)) {
+                <small class="error">La fecha límite es obligatoria.</small>
+              }
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Meta (unidades a recolectar)</label>
+              <input type="number" class="form-control" formControlName="meta" />
+              @if (formCampania.get('meta')?.invalid && (formCampania.get('meta')?.dirty || formCampania.get('meta')?.touched)) {
+                @if (formCampania.get('meta')?.errors?.['required']) {
+                  <small class="error">La meta es obligatoria.</small>
+                }
+                @if (formCampania.get('meta')?.errors?.['min'] || formCampania.get('meta')?.errors?.['pattern']) {
+                  <small class="error">La meta debe ser un número entero mayor a 0.</small>
+                }
+              }
+            </div>
+          </div>
+
+          <label class="form-label">Tipos de donación aceptados</label>
+          <div class="mb-3 d-flex gap-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" formControlName="ropa" id="chkRopa" />
+              <label class="form-check-label" for="chkRopa">Ropa</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" formControlName="alimentos" id="chkAlimentos" />
+              <label class="form-check-label" for="chkAlimentos">Alimentos</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" formControlName="juguetes" id="chkJuguetes" />
+              <label class="form-check-label" for="chkJuguetes">Juguetes</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" formControlName="utiles" id="chkUtiles" />
+              <label class="form-check-label" for="chkUtiles">Útiles escolares</label>
+            </div>
+          </div>
+          @if (errorTipos) {
+            <small class="error mb-3">Marque al menos un tipo de donación.</small>
+          }
+
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" formControlName="activa" id="chkActiva" />
+            <label class="form-check-label" for="chkActiva">Campaña activa</label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary" type="submit">Guardar</button>
+          <button class="btn btn-secondary" type="button" (click)="modalRef.hide()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<ng-template #dialogo let-data>
+  <h2 mat-dialog-title>{{ data.titulo }}</h2>
+  <mat-dialog-content>
+    <p>{{ data.mensaje }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    @if (data.textoCancelar) {
+      <button matButton [mat-dialog-close]="false">{{ data.textoCancelar }}</button>
+    }
+    <button matButton="filled" [mat-dialog-close]="true" cdkFocusInitial>{{ data.textoAceptar ?? 'Aceptar' }}</button>
+  </mat-dialog-actions>
+</ng-template>

@@ -1,0 +1,33 @@
+<article
+  class="card"
+  [attr.data-variant]="variant()"
+  [class.clickable]="clickable()"
+  [attr.tabindex]="clickable() ? 0 : null"
+  [attr.role]="clickable() ? 'button' : null"
+  (click)="onActivate()"
+  (keydown.enter)="onActivate()"
+>
+  @if (image(); as src) {
+    <img class="card__image" [src]="src" [alt]="title()" />
+  }
+
+  <div class="card__header">
+    <div>
+      <h3 class="card__title">{{ title() }}</h3>
+      @if (subtitle(); as sub) {
+        <p class="card__subtitle">{{ sub }}</p>
+      }
+    </div>
+    @if (badge(); as b) {
+      <span class="card__badge">{{ b }}</span>
+    }
+  </div>
+
+  <div class="card__body">
+    <ng-content />
+  </div>
+
+  <div class="card__actions">
+    <ng-content select="[card-actions]" />
+  </div>
+</article>
